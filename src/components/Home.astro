@@ -1,0 +1,163 @@
+---
+import { getImage } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import FaqSection from './FaqSection.astro';
+import { Navbar } from './Navbar';
+import { HeroSection } from './HeroSection';
+import { KineticSequenceSection } from './KineticSequenceSection';
+import { ApparatusBentoSection } from './ApparatusBentoSection';
+import { StudioAtmosphereStrip } from './StudioAtmosphereStrip';
+import { ScheduleSection } from './ScheduleSection';
+import { MembershipProofSection } from './MembershipProofSection';
+import { Footer } from './Footer';
+import { BookingModal } from './BookingModal';
+import { type Language, TRANSLATIONS } from '../utils/i18n';
+import { FAQ } from '../utils/faq';
+import { toImg } from '../utils/image';
+import {
+  MEMBERSHIP_PLANS,
+  STUDIO_WHATSAPP_NUMBER,
+  buildWhatsAppBookingUrl,
+} from '../utils/studioLogic';
+import heroJpg from '../assets/images/warm_pilates_hero_1796367900586.jpg';
+import reformerJpg from '../assets/images/warm_reformer_curves_1796367900167.jpg';
+import cadillacJpg from '../assets/images/warm_cadillac_grace_1796367900043.jpg';
+import sanctuaryJpg from '../assets/images/warm_pastel_sanctuary_1796367900965.jpg';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const t = TRANSLATIONS[lang];
+const faq = FAQ[lang];
+const site = Astro.site!;
+const pageUrl = new URL(lang === 'id' ? '/id/' : '/', site).href;
+const trialHref = buildWhatsAppBookingUrl({ kind: 'trial' }, lang);
+
+const [hero, reformer, cadillac, sanctuary] = await Promise.all([
+  toImg(heroJpg, [480, 720, 960, 1400]),
+  toImg(reformerJpg),
+  toImg(cadillacJpg),
+  toImg(sanctuaryJpg),
+]);
+const og = await getImage({ src: heroJpg, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+const ogImage = new URL(og.src, site).href;
+
+const meta = {
+  en: {
+    title: 'ALINEA — Reformer Pilates Studio in Senopati, Jakarta',
+    description:
+      'Small-group reformer Pilates in Kebayoran Baru, Jakarta. Foundation to Athletic classes on Reformer, Cadillac and Chair, max 8 per class. Book a 50-minute intro trial.',
+  },
+  id: {
+    title: 'ALINEA — Studio Reformer Pilates di Senopati, Jakarta',
+    description:
+      'Reformer Pilates kelompok kecil di Kebayoran Baru, Jakarta. Kelas Dasar hingga Atletik di Reformer, Cadillac, dan Chair, maks 8 orang. Pesan sesi uji coba 50 menit.',
+  },
+}[lang];
+
+const studioId = new URL('/#studio', site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ExerciseGym',
+      '@id': studioId,
+      name: 'ALINEA Movement Studio',
+      alternateName: 'ALINEA Pilates',
+      description: meta.description,
+      url: new URL('/', site).href,
+      image: ogImage,
+      email: 'hello@alineastudio.id',
+      telephone: `+${STUDIO_WHATSAPP_NUMBER}`,
+      priceRange: 'IDR 380,000 – IDR 5,200,000',
+      currenciesAccepted: 'IDR',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Jl. Senopati No. 48',
+        addressLocality: 'Kebayoran Baru',
+        addressRegion: 'DKI Jakarta',
+        addressCountry: 'ID',
+      },
+      areaServed: { '@type': 'City', name: 'Jakarta' },
+      openingHoursSpecification: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        opens: '06:00',
+        closes: '21:00',
+      },
+      knowsAbout: ['Reformer Pilates', 'Cadillac Pilates', 'Pilates Chair', 'Postural screening'],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: t.membership.plansHeading,
+        itemListElement: [
+          {
+            '@type': 'Offer',
+            name: t.booking.trialHeading,
+            price: 380000,
+            priceCurrency: 'IDR',
+          },
+          ...MEMBERSHIP_PLANS.map((plan) => ({
+            '@type': 'Offer',
+            name: t.membership.plans[plan.id]?.name ?? plan.name,
+            description: t.membership.plans[plan.id]?.summary ?? plan.summary,
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              price: plan.monthlyPriceIdr,
+              priceCurrency: 'IDR',
+              unitCode: 'MON',
+            },
+          })),
+        ],
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': new URL('/#website', site).href,
+      url: new URL('/', site).href,
+      name: 'ALINEA',
+      publisher: { '@id': studioId },
+      inLanguage: ['en', 'id'],
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: meta.title,
+      description: meta.description,
+      inLanguage: lang,
+      isPartOf: { '@id': new URL('/#website', site).href },
+      about: { '@id': studioId },
+      primaryImageOfPage: ogImage,
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      inLanguage: lang,
+      mainEntity: faq.items.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ],
+};
+---
+
+<Layout lang={lang} title={meta.title} description={meta.description} ogImage={ogImage} jsonLd={jsonLd}>
+  <Navbar client:idle copy={t.nav} lang={lang} trialHref={trialHref} />
+
+  <main class="flex-1">
+    <HeroSection copy={t.hero} trialHref={trialHref} image={hero} />
+    <KineticSequenceSection client:visible copy={t.kinetic} />
+    <ApparatusBentoSection copy={t.apparatus} images={{ reformer, cadillac, sanctuary }} />
+    <StudioAtmosphereStrip client:visible copy={t.atmosphere} images={[hero, reformer, cadillac, sanctuary]} />
+    <ScheduleSection client:visible lang={lang} />
+    <MembershipProofSection client:visible copy={t.membership} />
+    <FaqSection copy={faq} />
+  </main>
+
+  <Footer copy={t.footer} navCopy={t.nav} lang={lang} />
+  <BookingModal client:idle lang={lang} />
+</Layout>

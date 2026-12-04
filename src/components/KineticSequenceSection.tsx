@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KINETIC_PHASES } from '../utils/studioLogic';
-import { createArchitecturalReveals } from '../utils/scrollAnimations';
-import { TranslationContent } from '../utils/i18n';
+import type { TranslationContent } from '../utils/i18n';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,15 +17,7 @@ export function KineticSequenceSection({ copy }: KineticSequenceSectionProps) {
 
   useEffect(() => {
     if (!sectionRef.current) return;
-    const revealCtx = createArchitecturalReveals(sectionRef.current, [
-      { targets: '.kinetic-reveal', y: 20, stagger: 0.08, start: 'top 84%' },
-      { targets: '.kinetic-card', y: 24, stagger: 0.08, start: 'top 80%' },
-    ]);
-
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      return () => revealCtx?.revert();
-    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const mm = gsap.matchMedia();
     mm.add('(min-width: 1024px)', () => {
@@ -51,10 +42,7 @@ export function KineticSequenceSection({ copy }: KineticSequenceSectionProps) {
       };
     });
 
-    return () => {
-      revealCtx?.revert();
-      mm.revert();
-    };
+    return () => mm.revert();
   }, []);
 
   const handleSelectPhase = (index: number) => {

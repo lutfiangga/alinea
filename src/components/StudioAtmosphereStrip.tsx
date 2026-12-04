@@ -1,50 +1,26 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createArchitecturalReveals } from '../utils/scrollAnimations';
-import { TranslationContent } from '../utils/i18n';
+import type { TranslationContent } from '../utils/i18n';
+import type { ResponsiveImg } from '../utils/image';
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface StudioAtmosphereStripProps {
   copy: TranslationContent['atmosphere'];
+  images: ResponsiveImg[];
 }
 
-const FRAME_VISUALS = [
-  {
-    image: '/src/assets/images/warm_pilates_hero_1796367900586.jpg',
-    surface: 'bg-[#FBF8F4]',
-  },
-  {
-    image: '/src/assets/images/warm_reformer_curves_1796367900167.jpg',
-    surface: 'bg-[#F2E4DC]',
-  },
-  {
-    image: '/src/assets/images/warm_cadillac_grace_1796367900043.jpg',
-    surface: 'bg-[#E5ECE4]',
-  },
-  {
-    image: '/src/assets/images/warm_pastel_sanctuary_1796367900965.jpg',
-    surface: 'bg-[#F3EBDD]',
-  },
-];
+const FRAME_SURFACES = ['bg-[#FBF8F4]', 'bg-[#F2E4DC]', 'bg-[#E5ECE4]', 'bg-[#F3EBDD]'];
 
-export function StudioAtmosphereStrip({ copy }: StudioAtmosphereStripProps) {
+export function StudioAtmosphereStrip({ copy, images }: StudioAtmosphereStripProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!sectionRef.current || !trackRef.current) return;
 
-    const revealCtx = createArchitecturalReveals(sectionRef.current, [
-      { targets: '.atmosphere-reveal', y: 20, stagger: 0.08, start: 'top 84%' },
-      { targets: '.atmosphere-card', y: 24, stagger: 0.08, start: 'top 80%' },
-    ]);
-
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      return () => revealCtx?.revert();
-    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const mm = gsap.matchMedia();
     mm.add('(min-width: 1024px)', () => {
@@ -70,10 +46,7 @@ export function StudioAtmosphereStrip({ copy }: StudioAtmosphereStripProps) {
       };
     });
 
-    return () => {
-      revealCtx?.revert();
-      mm.revert();
-    };
+    return () => mm.revert();
   }, []);
 
   return (
@@ -109,17 +82,22 @@ export function StudioAtmosphereStrip({ copy }: StudioAtmosphereStripProps) {
         className="flex flex-col lg:flex-row gap-6 px-6 md:px-10 lg:pl-[max(2.5rem,calc((100vw-1280px)/2+2.5rem))] lg:w-max"
       >
         {copy.frames.map((frame, idx) => {
-          const visual = FRAME_VISUALS[idx % FRAME_VISUALS.length];
+          const image = images[idx % images.length];
           return (
             <article
               key={frame.index}
-              className={`atmosphere-card w-full lg:w-[480px] shrink-0 ${visual.surface} border border-[#E2D6CA] rounded-3xl overflow-hidden flex flex-col`}
+              className={`atmosphere-card w-full lg:w-[480px] shrink-0 ${FRAME_SURFACES[idx % FRAME_SURFACES.length]} border border-[#E2D6CA] rounded-3xl overflow-hidden flex flex-col`}
             >
               <div className="h-[230px] sm:h-[260px] bg-[#EDE3D8] overflow-hidden">
                 <img
-                  src={visual.image}
+                  src={image.src}
+                  srcSet={image.srcset}
+                  sizes="(min-width: 1024px) 480px, 100vw"
+                  width={image.width}
+                  height={image.height}
                   alt={frame.alt}
-                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

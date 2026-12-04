@@ -1,40 +1,26 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, X } from 'lucide-react';
+import { ArrowRight, CircleCheck, X } from 'lucide-react';
 import {
-  BillingCadence,
-  MembershipPlan,
-  StudioClass,
   buildWhatsAppBookingUrl,
   calculateMembershipPrice,
   formatIdr,
   validateBookingInput,
 } from '../utils/studioLogic';
-import { Language, TranslationContent } from '../utils/i18n';
-
-export type BookingTarget =
-  | { type: 'trial' }
-  | { type: 'class'; studioClass: StudioClass }
-  | { type: 'plan'; plan: MembershipPlan; cadence: BillingCadence };
+import { type Language, TRANSLATIONS } from '../utils/i18n';
+import {
+  closeBooking as onClose,
+  confirmClass as onConfirmClass,
+  openBooking,
+  useBooking,
+} from '../utils/bookingStore';
 
 interface BookingModalProps {
-  target: BookingTarget | null;
   lang: Language;
-  copy: TranslationContent['booking'];
-  scheduleCopy: TranslationContent['schedule'];
-  membershipCopy: TranslationContent['membership'];
-  onClose: () => void;
-  onConfirmClass: (classId: string) => void;
 }
 
-export function BookingModal({
-  target,
-  lang,
-  copy,
-  scheduleCopy,
-  membershipCopy,
-  onClose,
-  onConfirmClass,
-}: BookingModalProps) {
+export function BookingModal({ lang }: BookingModalProps) {
+  const { booking: copy, schedule: scheduleCopy, membership: membershipCopy } = TRANSLATIONS[lang];
+  const { target } = useBooking();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [experience, setExperience] = useState('New to Reformer');
@@ -49,6 +35,18 @@ export function BookingModal({
     setWhatsappUrl(null);
   }, [target]);
 
+  // Trial CTAs are server-rendered WhatsApp links; once hydrated, open the form instead.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (!(e.target as Element).closest?.('[data-book-trial]')) return;
+      e.preventDefault();
+      openBooking({ type: 'trial' });
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+
   useEffect(() => {
     if (!target) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -56,7 +54,7 @@ export function BookingModal({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [target, onClose]);
+  }, [target]);
 
   if (!target) return null;
 
@@ -139,7 +137,7 @@ export function BookingModal({
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const result = validateBookingInput({ fullName, email }, lang);
     if (!result.valid) {
@@ -179,12 +177,12 @@ export function BookingModal({
           aria-label={copy.closeAria}
           className="absolute top-5 right-5 w-9 h-9 inline-flex items-center justify-center rounded-full text-[#695D56] hover:text-[#28211E] hover:bg-[#EFE6DF] transition-colors cursor-pointer"
         >
-          <X className="w-4 h-4" />
+          <X aria-hidden="true" className="w-4 h-4" />
         </button>
 
         {whatsappUrl ? (
           <div className="py-4 text-center flex flex-col items-center gap-4">
-            <CheckCircle2 className="w-10 h-10 text-[#7D4E45]" />
+            <CircleCheck aria-hidden="true" className="w-10 h-10 text-[#7D4E45]" />
             <div>
               <h3
                 id="booking-modal-title"
@@ -208,7 +206,7 @@ export function BookingModal({
                 className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 text-sm font-medium text-white bg-[#7D4E45] hover:bg-[#6A4038] rounded-full transition-colors duration-150"
               >
                 <span>{copy.whatsappCta}</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight aria-hidden="true" className="w-4 h-4" />
               </a>
 
               <button
@@ -239,6 +237,8 @@ export function BookingModal({
               <input
                 id="booking-name"
                 type="text"
+                autoComplete="name"
+                autoFocus
                 value={fullName}
                 onChange={(e) => {
                   setFullName(e.target.value);
@@ -261,6 +261,7 @@ export function BookingModal({
               <input
                 id="booking-email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -307,7 +308,7 @@ export function BookingModal({
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#7D4E45] hover:bg-[#6A4038] rounded-full transition-colors duration-150 cursor-pointer"
               >
                 <span>{copy.confirmBtn}</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight aria-hidden="true" className="w-4 h-4" />
               </button>
             </div>
           </form>

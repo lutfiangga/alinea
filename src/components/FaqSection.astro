@@ -1,0 +1,42 @@
+---
+import type { FaqCopy } from '../utils/faq';
+
+interface Props {
+  copy: FaqCopy;
+}
+
+const { copy } = Astro.props;
+---
+
+<section id="faq" class="py-20 md:py-28 bg-[#F6F1EB] border-t border-[#E2D6CA]">
+  <div class="max-w-[1280px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+    <div class="lg:col-span-4">
+      <p class="faq-reveal text-xs font-medium tracking-wide text-[#695D56] mb-3">{copy.eyebrow}</p>
+      <h2
+        class="faq-reveal font-display font-semibold tracking-tight text-[#28211E] leading-tight text-balance"
+        style="font-size: clamp(1.85rem, 3vw, 2.75rem)"
+      >
+        {copy.heading}
+      </h2>
+    </div>
+
+    <div class="lg:col-span-8 bg-[#FBF8F4] border border-[#E2D6CA] rounded-3xl divide-y divide-[#E2D6CA]">
+      {
+        copy.items.map((item, i) => (
+          <details class="faq-reveal group px-6 md:px-8" open={i === 0}>
+            <summary class="flex items-center justify-between gap-6 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+              <h3 class="font-display text-base md:text-lg font-semibold text-[#28211E]">{item.q}</h3>
+              <span
+                aria-hidden="true"
+                class="shrink-0 text-xl leading-none text-[#7D4E45] transition-transform duration-150 group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <p class="pb-6 -mt-1 text-sm md:text-base text-[#5C5049] leading-relaxed max-w-[68ch]">{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

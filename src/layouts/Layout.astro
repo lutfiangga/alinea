@@ -1,0 +1,65 @@
+---
+import { Font } from 'astro:assets';
+import type { Language } from '../utils/i18n';
+import '../styles/global.css';
+
+interface Props {
+  lang: Language;
+  title: string;
+  description: string;
+  ogImage: string;
+  jsonLd: object;
+}
+
+const { lang, title, description, ogImage, jsonLd } = Astro.props;
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site).href;
+const alternates = [
+  { hreflang: 'en', href: new URL('/', site).href },
+  { hreflang: 'id', href: new URL('/id/', site).href },
+  { hreflang: 'x-default', href: new URL('/', site).href },
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#F6F1EB" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+
+    <meta name="geo.region" content="ID-JK" />
+    <meta name="geo.placename" content="Kebayoran Baru, Jakarta" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ALINEA" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'id' ? 'id_ID' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'id' ? 'en_US' : 'id_ID'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <Font cssVariable="--font-urbanist" preload={[{ weight: 600, subset: 'latin' }]} />
+    <Font cssVariable="--font-jakarta" preload={[{ weight: 400, subset: 'latin' }]} />
+    <Font cssVariable="--font-jetbrains" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#F6F1EB] text-[#28211E] antialiased selection:bg-[#7D4E45] selection:text-white">
+    <slot />
+  </body>
+</html>

@@ -10,7 +10,7 @@ import {
   formatIdr,
   reserveClassSpot,
   validateBookingInput,
-} from './studioLogic';
+} from './studioLogic.ts';
 
 test('filterClasses filters accurately by day and level', () => {
   const todayAll = filterClasses(INITIAL_CLASSES, 'All', 'Today');

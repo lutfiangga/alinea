@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #28211e;
+    background-color: #f6f1eb;
+    scroll-padding-top: 4.5rem;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid #7d4e45;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Motion is CSS-only (scroll-driven) so it costs no JS; browsers without support just show content. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(20px); }
+  }
+
+  .hero-reveal,
+  .hero-spec-item {
+    animation: rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hero-reveal:nth-child(2) { animation-delay: 80ms; }
+  .hero-reveal:nth-child(3) { animation-delay: 160ms; }
+  .hero-spec-item { animation-delay: 150ms; }
+
+  @supports (animation-timeline: view()) {
+    :is(.kinetic-reveal, .apparatus-reveal, .bento-card, .atmosphere-reveal, .schedule-reveal,
+      .schedule-row, .proof-reveal, .outcome-card, .testimonial-card, .membership-reveal,
+      .plan-card, .faq-reveal) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+
+    @keyframes parallax {
+      from { transform: scale(1.07) translateY(-3%); }
+      to { transform: scale(1) translateY(4%); }
+    }
+    .hero-parallax {
+      animation: parallax linear both;
+      animation-timeline: view();
+      animation-range: exit;
+    }
+
+    @keyframes progress {
+      to { transform: scaleX(1); }
+    }
+    .scroll-progress {
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

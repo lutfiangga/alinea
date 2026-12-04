@@ -1,46 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Check } from 'lucide-react';
 import {
-  BillingCadence,
+  type BillingCadence,
   MEMBERSHIP_PLANS,
-  MembershipPlan,
   calculateMembershipPrice,
   formatIdr,
 } from '../utils/studioLogic';
-import { createArchitecturalReveals } from '../utils/scrollAnimations';
-import { TranslationContent } from '../utils/i18n';
+import type { TranslationContent } from '../utils/i18n';
+import { openBooking } from '../utils/bookingStore';
 
 interface MembershipProofSectionProps {
   copy: TranslationContent['membership'];
-  onSelectPlan: (plan: MembershipPlan, cadence: BillingCadence) => void;
 }
 
 const TESTIMONIAL_BACKGROUNDS = ['bg-[#F2E4DC]', 'bg-[#E5ECE4]'];
 
-export function MembershipProofSection({
-  copy,
-  onSelectPlan,
-}: MembershipProofSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
+export function MembershipProofSection({ copy }: MembershipProofSectionProps) {
   const [cadence, setCadence] = useState<BillingCadence>('monthly');
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-    const ctx = createArchitecturalReveals(sectionRef.current, [
-      { targets: '.proof-reveal', trigger: '.proof-block', y: 20, stagger: 0.08, start: 'top 84%' },
-      { targets: '.outcome-card', trigger: '.outcomes-grid', y: 22, stagger: 0.09, start: 'top 84%' },
-      { targets: '.testimonial-card', trigger: '.testimonials-grid', y: 24, stagger: 0.1, start: 'top 84%' },
-      { targets: '.membership-reveal', trigger: '.membership-header', y: 20, stagger: 0.08, start: 'top 84%' },
-      { targets: '.plan-card', trigger: '.plans-grid', y: 26, stagger: 0.1, start: 'top 82%' },
-    ]);
-
-    return () => ctx?.revert();
-  }, []);
 
   return (
     <section
       id="membership"
-      ref={sectionRef}
+     
       className="py-20 md:py-28 bg-[#FBF8F4] border-t border-[#E2D6CA]"
     >
       <div className="max-w-[1280px] mx-auto px-6 md:px-10">
@@ -216,6 +197,7 @@ export function MembershipProofSection({
                     {localizedPlan.features.map((feat) => (
                       <li key={feat} className="flex items-start gap-2.5 text-sm">
                         <Check
+                          aria-hidden="true"
                           className={`w-4 h-4 shrink-0 mt-0.5 ${
                             plan.featured ? 'text-[#E8C5B8]' : 'text-[#7D4E45]'
                           }`}
@@ -230,7 +212,7 @@ export function MembershipProofSection({
 
                 <button
                   type="button"
-                  onClick={() => onSelectPlan(plan, cadence)}
+                  onClick={() => openBooking({ type: 'plan', plan, cadence })}
                   className={`w-full py-3.5 px-4 text-sm font-medium rounded-full transition-colors duration-150 cursor-pointer ${
                     plan.featured
                       ? 'bg-[#7D4E45] hover:bg-[#8E5B51] text-white'

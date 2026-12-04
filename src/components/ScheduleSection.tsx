@@ -1,47 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  ClassLevel,
-  DayFilter,
-  StudioClass,
-  filterClasses,
-} from '../utils/studioLogic';
-import { createArchitecturalReveals } from '../utils/scrollAnimations';
-import { TranslationContent } from '../utils/i18n';
+import { useState } from 'react';
+import { type ClassLevel, type DayFilter, filterClasses } from '../utils/studioLogic';
+import { type Language, TRANSLATIONS } from '../utils/i18n';
+import { openBooking, useBooking } from '../utils/bookingStore';
 
 interface ScheduleSectionProps {
-  copy: TranslationContent['schedule'];
-  classes: StudioClass[];
-  bookedClassIds: string[];
-  onReserveClass: (cls: StudioClass) => void;
+  lang: Language;
 }
 
 const DAYS: DayFilter[] = ['Today', 'Tomorrow', 'Weekend'];
 const LEVELS: ClassLevel[] = ['All', 'Foundation', 'Dynamic', 'Athletic'];
 
-export function ScheduleSection({
-  copy,
-  classes,
-  bookedClassIds,
-  onReserveClass,
-}: ScheduleSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
+export function ScheduleSection({ lang }: ScheduleSectionProps) {
+  const copy = TRANSLATIONS[lang].schedule;
+  const { classes, bookedClassIds } = useBooking();
   const [selectedDay, setSelectedDay] = useState<DayFilter>('Today');
   const [selectedLevel, setSelectedLevel] = useState<ClassLevel>('All');
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-    const ctx = createArchitecturalReveals(sectionRef.current, [
-      { targets: '.schedule-reveal', y: 20, stagger: 0.08, start: 'top 84%' },
-      { targets: '.schedule-row', y: 18, stagger: 0.06, start: 'top 80%' },
-    ]);
-
-    return () => ctx?.revert();
-  }, []);
 
   const visibleClasses = filterClasses(classes, selectedLevel, selectedDay);
 
   return (
-    <section id="schedule" ref={sectionRef} className="py-20 md:py-28 bg-[#F6F1EB]">
+    <section id="schedule" className="py-20 md:py-28 bg-[#F6F1EB]">
       <div className="max-w-[1280px] mx-auto px-6 md:px-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
@@ -173,7 +151,7 @@ export function ScheduleSection({
                     <button
                       type="button"
                       disabled={isBooked || isFull}
-                      onClick={() => onReserveClass(cls)}
+                      onClick={() => openBooking({ type: 'class', studioClass: cls })}
                       aria-label={`${copy.reserveBtn} ${localizedClass.title} ${cls.time}`}
                       className={`px-5 py-2.5 text-xs font-medium rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 ${
                         isBooked

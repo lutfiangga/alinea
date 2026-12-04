@@ -1,6 +1,0 @@
-{
-  "name": "ALINEA — Architectural Reformer Pilates",
-  "description": "Modern, futuristic reformer Pilates studio featuring biomechanical movement sequences, calibrated spring resistance, and precision class booking.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

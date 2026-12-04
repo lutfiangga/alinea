@@ -1,4 +1,4 @@
-import { ClassLevel, DayFilter } from './studioLogic';
+import type { ClassLevel, DayFilter } from './studioLogic';
 
 export type Language = 'en' | 'id';
 
